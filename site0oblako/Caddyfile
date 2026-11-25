@@ -1,0 +1,31 @@
+{
+	auto_https off
+}
+
+http://localhost:8080, http://127.0.0.1:8080 {
+	encode zstd gzip
+
+	handle /api/* {
+		request_body {
+			max_size 420MB
+		}
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle /healthz {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		root * ./static
+		try_files {path} /index.html
+		file_server
+
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			X-Frame-Options DENY
+			Content-Security-Policy "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-src https://oauth.telegram.org; base-uri 'none'; form-action 'self'"
+		}
+	}
+}

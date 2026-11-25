@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>облако</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d4a'/%3E%3Cpath d='M9 21h14M9 16h14M9 11h9' stroke='%23f7faf7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ───────────── вход ───────────── -->
+  <div id="login" class="login" hidden>
+    <div class="login-card">
+      <div class="brand brand-lg">облако<span>.</span></div>
+      <p class="muted login-lead">Личное хранилище и генератор проектов.</p>
+
+      <div id="telegram-slot" class="telegram-slot"></div>
+
+      <div id="dev-login" hidden>
+        <div class="divider"><span>локальный вход</span></div>
+        <form id="dev-form" class="dev-form">
+          <input id="dev-name" name="name" placeholder="Ваше имя" maxlength="40" autocomplete="nickname" required>
+          <button class="btn btn-primary" type="submit">Войти</button>
+        </form>
+        <p class="hint">Режим разработки. На сервере вход только через Telegram.</p>
+      </div>
+
+      <p class="login-foot">Доступ для приглашённых · distrohub.space</p>
+    </div>
+  </div>
+
+  <!-- ───────────── приложение ───────────── -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <a class="brand" href="/">облако<span>.</span></a>
+      <div class="topbar-right">
+        <button id="key-badge" class="badge" type="button" title="Настройки ключа">ключ</button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Сменить тему" aria-label="Сменить тему"></button>
+        <button id="settings-btn" class="icon-btn" type="button" title="Настройки" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="user">
+          <img id="user-photo" class="avatar" alt="" hidden>
+          <span id="user-name" class="user-name"></span>
+          <button id="logout" class="link-btn" type="button">выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="stats" aria-label="Сводка">
+        <article class="stat">
+          <div class="stat-label">Хранилище</div>
+          <div class="stat-value" id="storage-value">—</div>
+          <div class="meter"><div class="meter-fill" id="storage-bar"></div></div>
+          <div class="stat-sub" id="storage-sub"></div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">ИИ всего</div>
+          <div class="stat-value mono" id="ai-total">—</div>
+          <div class="stat-sub" id="ai-cost"></div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Сегодня</div>
+          <div class="stat-value mono" id="ai-today">—</div>
+          <div class="stat-sub">токенов за сутки</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Осталось</div>
+          <div class="stat-value mono" id="ai-left">—</div>
+          <div class="meter"><div class="meter-fill" id="ai-bar"></div></div>
+          <div class="stat-sub" id="ai-limit"></div>
+        </article>
+      </section>
+
+      <div class="columns">
+        <!-- файлы -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Файлы</h2>
+            <div class="panel-tools">
+              <input id="file-search" class="search" type="search" placeholder="поиск" maxlength="120" autocomplete="off">
+              <button id="upload-btn" class="btn" type="button">Загрузить</button>
+              <input id="file-input" type="file" multiple hidden>
+            </div>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <span>Перетащите файлы сюда</span>
+            <span class="hint">до 400 МБ каждый</span>
+          </div>
+
+          <div id="upload-progress" class="upload-progress" hidden>
+            <div class="upload-line">
+              <span id="upload-label">загрузка…</span>
+              <span id="upload-pct" class="mono">0%</span>
+            </div>
+            <div class="meter"><div class="meter-fill" id="upload-bar"></div></div>
+          </div>
+
+          <ul id="file-list" class="file-list"></ul>
+          <div id="files-empty" class="empty" hidden>
+            <p>Пока пусто.</p>
+            <p class="hint">Загрузите первый файл или перетащите его в область выше.</p>
+          </div>
+        </section>
+
+        <!-- генератор -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Генератор</h2>
+            <span class="hint">архив живёт 24 часа</span>
+          </div>
+
+          <form id="gen-form" class="gen-form">
+            <textarea id="prompt" rows="4" maxlength="4000" required
+              placeholder="Опишите проект: что сделать, на чём, какие функции…"></textarea>
+            <div id="examples" class="examples">
+              <button type="button" class="chip">Telegram-бот на Python с командами /start и /help</button>
+              <button type="button" class="chip">Сайт-визитка на HTML и CSS с адаптивом</button>
+              <button type="button" class="chip">REST API на FastAPI с SQLite</button>
+              <button type="button" class="chip">CLI-утилита на Python для сортировки файлов</button>
+            </div>
+            <div class="form-row">
+              <span id="gen-hint" class="hint"></span>
+              <button id="gen-btn" class="btn btn-primary" type="submit">Создать проект</button>
+            </div>
+          </form>
+
+          <div id="projects" class="project-list"></div>
+          <div id="projects-empty" class="empty" hidden>
+            <p>Здесь появятся сгенерированные проекты.</p>
+            <p class="hint">Код придёт в виде zip-архива.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <span>личное облако · distrohub.space</span>
+      <span id="foot-note" class="hint"></span>
+    </footer>
+  </div>
+
+  <!-- ───────────── настройки ───────────── -->
+  <dialog id="settings-dialog" class="dialog">
+    <form method="dialog" class="dialog-head">
+      <h2>Настройки</h2>
+      <button class="icon-btn" value="close" aria-label="Закрыть">×</button>
+    </form>
+    <div class="dialog-body">
+      <section>
+        <h3>API-ключ DeepSeek</h3>
+        <p class="muted" id="key-status">—</p>
+        <div class="key-row">
+          <input id="key-input" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+          <button id="key-save" class="btn btn-primary" type="button">Сохранить</button>
+        </div>
+        <button id="key-delete" class="link-btn danger" type="button">Удалить сохранённый ключ</button>
+        <p class="hint">Ключ хранится зашифрованным и используется только для ваших запросов. Без своего ключа применяется общий ключ сервера.</p>
+      </section>
+      <section>
+        <h3>Лимиты</h3>
+        <dl class="facts">
+          <div><dt>Квота</dt><dd id="fact-quota">—</dd></div>
+          <div><dt>Лимит токенов</dt><dd id="fact-tokens">—</dd></div>
+          <div><dt>Временные проекты</dt><dd>24 часа</dd></div>
+        </dl>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- ───────────── просмотр ───────────── -->
+  <dialog id="preview-dialog" class="dialog dialog-wide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="preview-title">Просмотр</h2>
+      <div class="dialog-actions">
+        <a id="preview-download" class="btn btn-small" href="#">Скачать</a>
+        <button class="icon-btn" value="close" aria-label="Закрыть">×</button>
+      </div>
+    </form>
+    <div id="preview-body" class="preview-body"></div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
